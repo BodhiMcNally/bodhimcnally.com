@@ -17,7 +17,7 @@ externalRepository:
 downloadableAssets:
   - label: "Revision slides: standalone HTML"
     href: /resources/data1x01-masterclass/data1x01-revision-slides.html
-    description: "The 44-slide presentation with browser interactions and worked answers. Download and open in a browser for offline viewing."
+    description: "The 43-slide presentation with browser interactions and worked answers. Download and open in a browser for offline viewing."
   - label: "Revision slides: PDF with worked answers"
     href: /resources/data1x01-masterclass/data1x01-revision-slides.pdf
     description: "A printable copy with explanations and short-answer marking criteria visible. The interactive demonstrations remain in the HTML version."
