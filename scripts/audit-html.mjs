@@ -20,7 +20,10 @@ const htmlFiles = (await walk(distRoot)).filter((file) => file.endsWith('.html')
 const failures = [];
 
 for (const file of htmlFiles) {
-  const html = await readFile(file, 'utf8');
+  const html = (await readFile(file, 'utf8'))
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, '');
+  const presentation = /<meta\b[^>]*name="resource-format"[^>]*content="quarto-revealjs"/i.test(html);
   const label = path.relative(distRoot, file);
   const ids = [...html.matchAll(/\sid=["']([^"']+)["']/g)].map((match) => match[1]);
   const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
@@ -43,11 +46,14 @@ for (const file of htmlFiles) {
   if (!/<link\b[^>]*\srel=["']canonical["'][^>]*\shref=["']https:\/\/bodhimcnally\.com\//i.test(html)) {
     failures.push(`${label}: missing canonical URL`);
   }
-  if ((html.match(/<main\b/gi) ?? []).length !== 1) {
+  if (!presentation && (html.match(/<main\b/gi) ?? []).length !== 1) {
     failures.push(`${label}: expected exactly one main landmark`);
   }
-  if (headings.filter((level) => level === 1).length !== 1) {
+  if (!presentation && headings.filter((level) => level === 1).length !== 1) {
     failures.push(`${label}: expected exactly one h1`);
+  }
+  if (presentation && (!/class="reveal"/.test(html) || !/class="slides"/.test(html))) {
+    failures.push(`${label}: presentation is missing its Reveal slide container`);
   }
   for (let index = 1; index < headings.length; index += 1) {
     if (headings[index] > headings[index - 1] + 1) {

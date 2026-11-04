@@ -53,7 +53,10 @@ const htmlFiles = (await walk(distRoot)).filter((file) => file.endsWith('.html')
 const failures = [];
 
 for (const htmlFile of htmlFiles) {
-  const html = await readFile(htmlFile, 'utf8');
+  // Embedded presentation bundles contain HTML template strings, not document links.
+  const html = (await readFile(htmlFile, 'utf8'))
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, '');
   const route = routeForFile(htmlFile);
   const hrefs = [...html.matchAll(/\shref=["']([^"']+)["']/g)].map((match) => match[1]);
 
